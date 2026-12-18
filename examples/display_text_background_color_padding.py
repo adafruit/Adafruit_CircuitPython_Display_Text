@@ -5,11 +5,13 @@
 This example shows the use color and background_color
 """
 
+import sys
 import time
 
 import board
 import displayio
 import fourwire
+import supervisor
 from adafruit_bitmap_font import bitmap_font
 
 from adafruit_display_text import label
@@ -30,7 +32,11 @@ else:
 
     # from adafruit_st7789 import ST7789
 
-    displayio.release_displays()
+    # Release any display and its resources kept from an earlier run.
+    if sys.implementation.version[0] < 11:
+        displayio.release_displays()
+    elif supervisor.runtime.display:
+        supervisor.runtime.display.deinit()
 
     # setup the SPI bus
     spi = board.SPI()
@@ -68,6 +74,9 @@ else:
         auto_refresh=True,
         native_frames_per_second=90,
     )
+    # Show the REPL and errors on this display.
+    if sys.implementation.version[0] >= 11:
+        supervisor.runtime.display = display
 
 display.root_group = None
 
